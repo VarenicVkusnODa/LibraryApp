@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text.Encodings.Web;
@@ -10,7 +11,7 @@ namespace LibraryApp
 {
     public partial class MainForm : Form
     {
-        private List<Book> books = new List<Book>();
+        private BindingList<Book> books = new BindingList<Book>();
         private int nextId = 1;
         private readonly string filePath = "books.json";
 
@@ -37,7 +38,8 @@ namespace LibraryApp
             if (File.Exists(filePath))
             {
                 string json = File.ReadAllText(filePath);
-                books = JsonSerializer.Deserialize<List<Book>>(json) ?? new List<Book>();
+                var loadedBooks = JsonSerializer.Deserialize<List<Book>>(json) ?? new List<Book>();
+                books = new BindingList<Book>(loadedBooks);
 
                 if (books.Any())
                 {
@@ -48,25 +50,42 @@ namespace LibraryApp
 
         private void UpdateBookGrid()
         {
-            dataGridViewBooks.DataSource = null;
-            dataGridViewBooks.DataSource = books;
+            if (dataGridViewBooks.DataSource == null)
+            {
+                dataGridViewBooks.DataSource = books;
+            }
 
             if (dataGridViewBooks.Columns["Id"] is DataGridViewColumn idCol)
             {
-                idCol.HeaderText = "¹";
+                idCol.HeaderText = "â„–";
                 idCol.FillWeight = 25;
             }
             if (dataGridViewBooks.Columns["Title"] is DataGridViewColumn titleCol)
-                titleCol.HeaderText = "Íàçâàíèå";
+                titleCol.HeaderText = "ÐÐ°Ð·Ð²Ð°Ð½Ð¸Ðµ";
             if (dataGridViewBooks.Columns["Author"] is DataGridViewColumn authorCol)
-                authorCol.HeaderText = "Àâòîð";
+                authorCol.HeaderText = "ÐÐ²Ñ‚Ð¾Ñ€";
             if (dataGridViewBooks.Columns["Year"] is DataGridViewColumn yearCol)
             {
-                yearCol.HeaderText = "Ãîä èçäàíèÿ";
+                yearCol.HeaderText = "Ð“Ð¾Ð´ Ð¸Ð·Ð´Ð°Ð½Ð¸Ñ";
                 yearCol.FillWeight = 45;
             }
             if (dataGridViewBooks.Columns["Genre"] is DataGridViewColumn genreCol)
-                genreCol.HeaderText = "Æàíð";
+                genreCol.HeaderText = "Ð–Ð°Ð½Ñ€";
+
+            dataGridViewBooks.ClearSelection();
+        }
+
+        private Book? GetSelectedBook()
+        {
+            if (dataGridViewBooks.SelectedRows.Count > 0)
+            {
+                return dataGridViewBooks.SelectedRows[0].DataBoundItem as Book;
+            }
+            if (dataGridViewBooks.CurrentRow != null && dataGridViewBooks.CurrentRow.Index >= 0)
+            {
+                return dataGridViewBooks.CurrentRow.DataBoundItem as Book;
+            }
+            return null;
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
@@ -84,17 +103,24 @@ namespace LibraryApp
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (dataGridViewBooks.CurrentRow?.DataBoundItem is not Book selectedBook)
+            var selectedBook = GetSelectedBook();
+            if (selectedBook == null)
             {
-                MessageBox.Show("Âûáåðèòå êíèãó äëÿ ðåäàêòèðîâàíèÿ.");
+                MessageBox.Show("Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ ÐºÐ½Ð¸Ð³Ñƒ Ð´Ð»Ñ Ñ€ÐµÐ´Ð°ÐºÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ.");
                 return;
             }
 
             var editForm = new AddEditForm(selectedBook);
             if (editForm.ShowDialog() == DialogResult.OK)
             {
-                var index = books.FindIndex(b => b.Id == selectedBook.Id);
-                books[index] = editForm.Book;
+                for (int i = 0; i < books.Count; i++)
+                {
+                    if (books[i].Id == selectedBook.Id)
+                    {
+                        books[i] = editForm.Book;
+                        break;
+                    }
+                }
                 SaveBooks();
                 UpdateBookGrid();
             }
@@ -102,13 +128,14 @@ namespace LibraryApp
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (dataGridViewBooks.CurrentRow?.DataBoundItem is not Book selectedBook)
+            var selectedBook = GetSelectedBook();
+            if (selectedBook == null)
             {
-                MessageBox.Show("Âûáåðèòå êíèãó äëÿ óäàëåíèÿ.");
+                MessageBox.Show("Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ ÐºÐ½Ð¸Ð³Ñƒ Ð´Ð»Ñ ÑƒÐ´Ð°Ð»ÐµÐ½Ð¸Ñ.");
                 return;
             }
 
-            var result = MessageBox.Show($"Óäàëèòü êíèãó «{selectedBook.Title}»?", "Ïîäòâåðæäåíèå óäàëåíèÿ", MessageBoxButtons.YesNo);
+            var result = MessageBox.Show($"Ð£Ð´Ð°Ð»Ð¸Ñ‚ÑŒ ÐºÐ½Ð¸Ð³Ñƒ Â«{selectedBook.Title}Â»?", "ÐŸÐ¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´ÐµÐ½Ð¸Ðµ ÑƒÐ´Ð°Ð»ÐµÐ½Ð¸Ñ", MessageBoxButtons.YesNo);
             if (result == DialogResult.Yes)
             {
                 books.Remove(selectedBook);
