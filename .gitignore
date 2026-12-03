@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+books.json
+Thumbs.db
+Desktop.ini
