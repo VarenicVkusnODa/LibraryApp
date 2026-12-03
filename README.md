@@ -43,19 +43,22 @@
 
 ## Структура репозитория
 
+## Структура репозитория
+
 ```text
 LibraryApp/
 ├── README.md                    # Документация проекта
 └── LibraryApp/                  # Папка с исходным кодом проекта
-    ├── AddEditForm.cs           # Логика окна добавления/редактирования и валидация
+    ├── .gitignore               # Список исключений для Git (bin, obj, .vs)
     ├── AddEditForm.Designer.cs  # Верстка диалогового окна
+    ├── AddEditForm.cs           
     ├── AddEditForm.resx         # Ресурсы диалогового окна
     ├── Book.cs                  # Модель данных книги
-    ├── books.json               # Локальная база данных книг (пример)
-    ├── LibraryApp.csproj        # Конфигурация проекта (.NET 9.0)
+    ├── LibraryApp.csproj        # Конфигурация проекта (.NET 10.0)
     ├── LibraryApp.sln           # Файл решения Visual Studio
-    ├── MainForm.cs              # Логика главного окна и работа с JSON
     ├── MainForm.Designer.cs     # Верстка главного окна
+    ├── MainForm.cs              # Логика главного окна и работа с JSON
     ├── MainForm.resx            # Ресурсы главного окна
-    └── Program.cs               # Точка входа в приложение
+    ├── Program.cs               # Точка входа в приложение
+    └── books.json               # Локальная база данных книг
 ```
